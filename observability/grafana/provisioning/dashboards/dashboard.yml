@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: "Payment Pipeline Dashboards"
+    orgId: 1
+    folder: "Payment Pipeline"
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 15
+    options:
+      path: /var/lib/grafana/dashboards

@@ -1,0 +1,121 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-api
+  namespace: payment-pipeline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-api
+  template:
+    metadata:
+      labels:
+        app: payment-api
+    spec:
+      containers:
+        - name: api
+          image: payment-pipeline:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: APP_ROLE
+              value: api
+            - name: DB_HOST
+              value: postgres
+            - name: KAFKA_BROKERS
+              value: kafka:9092
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-api
+  namespace: payment-pipeline
+spec:
+  selector:
+    app: payment-api
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-relay
+  namespace: payment-pipeline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-relay
+  template:
+    metadata:
+      labels:
+        app: payment-relay
+    spec:
+      containers:
+        - name: relay
+          image: payment-pipeline:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_ROLE
+              value: relay
+            - name: DB_HOST
+              value: postgres
+            - name: KAFKA_BROKERS
+              value: kafka:9092
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-consumers
+  namespace: payment-pipeline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-consumers
+  template:
+    metadata:
+      labels:
+        app: payment-consumers
+    spec:
+      containers:
+        - name: consumers
+          image: payment-pipeline:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_ROLE
+              value: consumers
+            - name: DB_HOST
+              value: postgres
+            - name: KAFKA_BROKERS
+              value: kafka:9092
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webhook-dispatcher
+  namespace: payment-pipeline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: webhook-dispatcher
+  template:
+    metadata:
+      labels:
+        app: webhook-dispatcher
+    spec:
+      containers:
+        - name: webhook
+          image: payment-pipeline:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_ROLE
+              value: webhook
+            - name: DB_HOST
+              value: postgres
+            - name: KAFKA_BROKERS
+              value: kafka:9092

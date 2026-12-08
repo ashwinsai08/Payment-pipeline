@@ -1,0 +1,27 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: payment-consumers-lag-scaler
+  namespace: payment-pipeline
+spec:
+  scaleTargetRef:
+    name: payment-consumers
+  pollingInterval: 5
+  cooldownPeriod: 30
+  minReplicaCount: 1
+  maxReplicaCount: 6
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: kafka.payment-pipeline.svc.cluster.local:9092
+        consumerGroup: payment-auth-group
+        topic: payment.initiated
+        lagThreshold: "10"
+        offsetResetPolicy: earliest
+    - type: kafka
+      metadata:
+        bootstrapServers: kafka.payment-pipeline.svc.cluster.local:9092
+        consumerGroup: payment-settlement-group
+        topic: payment.authorized
+        lagThreshold: "10"
+        offsetResetPolicy: earliest
